@@ -1,0 +1,142 @@
+{% extends 'analytics/base.html' %}
+
+{% block topbar %}
+<div class="topbar">
+  <div>
+    <div class="page-title">Course Analysis</div>
+    <div class="page-subtitle">Subject-wise performance breakdown</div>
+  </div>
+  <div class="topbar-right">
+    {% if stats %}<span class="chip">{{ stats.total }} Students</span>{% endif %}
+    <span class="chip">Pass ≥ 40 Marks</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">🔍</div>
+    <div>
+      <div class="card-title">Select Subject</div>
+      <div class="card-subtitle">Choose a subject code to view its analytics</div>
+    </div>
+  </div>
+  <form method="get">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Subject Code</label>
+        <div class="select-wrap">
+          <select name="subject_code">
+            <option value="">— Select Subject —</option>
+            {% for sub in subjects %}
+              <option value="{{ sub }}" {% if sub == selected %}selected{% endif %}>{{ sub }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:22px;">
+        <button type="submit" class="btn btn-primary">Analyse →</button>
+      </div>
+      {% if selected %}
+      <div style="margin-top:22px;">
+        <a href="/course/" class="btn btn-secondary">✕ Clear</a>
+      </div>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+{% if stats %}
+
+<div class="stat-grid">
+  <div class="stat-card total">
+    <div class="stat-val">{{ stats.total }}</div>
+    <div class="stat-lbl">Total Students</div>
+  </div>
+  <div class="stat-card s-pass">
+    <div class="stat-val">{{ stats.pass_count }}</div>
+    <div class="stat-lbl">Passed</div>
+  </div>
+  <div class="stat-card s-fail">
+    <div class="stat-val">{{ stats.fail_count }}</div>
+    <div class="stat-lbl">Failed</div>
+  </div>
+  <div class="stat-card s-pass">
+    <div class="stat-val">{{ stats.pass_pct }}%</div>
+    <div class="stat-lbl">Pass Rate</div>
+  </div>
+  <div class="stat-card s-fail">
+    <div class="stat-val">{{ stats.fail_pct }}%</div>
+    <div class="stat-lbl">Fail Rate</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">📊</div>
+    <div>
+      <div class="card-title">Marks Distribution — {{ stats.subject }}</div>
+      <div class="card-subtitle">Count of students per score range</div>
+    </div>
+  </div>
+  <table class="dist-table">
+    <thead>
+      <tr>
+        <th>Range</th><th>Count</th>
+        <th style="width:45%">Distribution</th><th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="range-label">Below 40</span></td>
+        <td><span class="count-val">{{ stats.fail_count }}</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill bar-fail" style="width:{% widthratio stats.fail_count stats.total 100 %}%"></div></div></td>
+        <td><span class="badge badge-fail">✕ FAIL</span></td>
+      </tr>
+      <tr>
+        <td><span class="range-label">40 – 49</span></td>
+        <td><span class="count-val">{{ stats.range_40_49 }}</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill bar-low" style="width:{% widthratio stats.range_40_49 stats.total 100 %}%"></div></div></td>
+        <td><span class="badge badge-pass">✓ PASS</span></td>
+      </tr>
+      <tr>
+        <td><span class="range-label">50 – 59</span></td>
+        <td><span class="count-val">{{ stats.range_50_59 }}</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill bar-mid" style="width:{% widthratio stats.range_50_59 stats.total 100 %}%"></div></div></td>
+        <td><span class="badge badge-pass">✓ PASS</span></td>
+      </tr>
+      <tr>
+        <td><span class="range-label">60 – 69</span></td>
+        <td><span class="count-val">{{ stats.range_60_69 }}</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill bar-high" style="width:{% widthratio stats.range_60_69 stats.total 100 %}%"></div></div></td>
+        <td><span class="badge badge-pass">✓ PASS</span></td>
+      </tr>
+      <tr>
+        <td><span class="range-label">≥ 70 ⭐</span></td>
+        <td><span class="count-val">{{ stats.range_70_up }}</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill bar-dist" style="width:{% widthratio stats.range_70_up stats.total 100 %}%"></div></div></td>
+        <td><span class="badge badge-pass">✓ DIST</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+{% elif selected %}
+<div class="card">
+  <div class="empty-state">
+    <div class="big-icon">🔍</div>
+    <p>No records found for <code>{{ selected }}</code>. Try uploading data first.</p>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <div class="big-icon">📊</div>
+    <p>Select a subject above to view its performance analytics.</p>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
